@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LongTail Guard — Solana portfolio guard agent</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#0b1020;color:#e8ecf8}
+main{max-width:960px;margin:auto;padding:32px 20px}h1{font-size:40px;margin:0}.sub{color:#9fb0d8}
+.card{background:#141b33;border:1px solid #26325c;border-radius:16px;padding:20px;margin:18px 0}
+input{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #33437a;background:#0b1020;color:#fff;font-size:15px}
+button{background:#8be04e;color:#0b1020;border:0;padding:12px 20px;border-radius:10px;font-weight:700;cursor:pointer;margin:10px 8px 0 0}
+button.ghost{background:#26325c;color:#e8ecf8}.grade{font-size:64px;font-weight:800}
+.flag{padding:10px;border-left:4px solid #8be04e;background:#0f1630;margin:8px 0;border-radius:6px}
+.flag.high{border-color:#ff5c5c}.flag.medium{border-color:#ffb84d}.flag.low{border-color:#ffe14d}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #26325c;text-align:left}
+small{color:#9fb0d8}.row{display:flex;gap:24px;flex-wrap:wrap;align-items:center}</style></head><body><main>
+<h1>🦎 LongTail Guard</h1><p class="sub">A grounded guard agent for Solana long-tail holders. Paste a wallet — every number is computed live from CoinGecko prices × Solana RPC balances. Nothing estimated, unpriced tokens are flagged, never guessed.</p>
+<div class="card"><h3>Wallet guard</h3><input id="wallet" placeholder="Solana wallet address">
+<button onclick="runWallet()">Run guard agent</button>
+<button class="ghost" onclick="document.getElementById('wallet').value='9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM';runWallet()">Demo wallet</button></div>
+<div class="card"><h3>Token due diligence</h3><input id="mint" placeholder="Solana token mint address">
+<button onclick="runToken()">Check token</button>
+<button class="ghost" onclick="document.getElementById('mint').value='EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';runToken()">Demo: USDC mint</button></div>
+<div id="out"></div><p><small>Data by CoinGecko · Balances via Solana RPC · Built for Superteam × CoinGecko Long Tail (AI Agents)</small></p>
+</main><script>
+const out=document.getElementById('out');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function get(u){out.innerHTML='<div class="card">Agent working… fetching CoinGecko + Solana RPC</div>';
+ const r=await fetch(u);const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j;}
+async function runWallet(){try{const d=await get('/api/wallet?address='+encodeURIComponent(document.getElementById('wallet').value.trim()));
+ out.innerHTML=`<div class="card"><div class="row"><div class="grade">${d.grade}</div><div>
+ <b>Risk score ${d.score}/100</b><br>Priced value $${d.totalUsd.toLocaleString()} · SOL ${d.solBalance.toFixed(4)} · ${d.tokenAccounts} token accounts<br>
+ Concentration ${d.concentrationPct}% · Stablecoins ${d.stablePct}% · Long-tail ${d.longTailCount} · Unpriced ${d.unpricedCount}</div></div>
+ <p>${esc(d.memo)}</p>${d.flags.map(f=>`<div class="flag ${f.level}">${esc(f.text)}</div>`).join('')}
+ <table><tr><th>Asset</th><th>Amount</th><th>Price (CoinGecko)</th><th>Value</th></tr>
+ ${d.priced.map(h=>`<tr><td>${esc(h.symbol.toUpperCase())}</td><td>${h.amount}</td><td>$${h.priceUsd}</td><td>$${h.valueUsd.toFixed(2)}</td></tr>`).join('')}</table>
+ <small>${esc(d.attribution)} · ${esc(d.generatedAt)}</small></div>`;}
+ catch(e){out.innerHTML='<div class="card">Error: '+esc(e.message)+'</div>';}}
+async function runToken(){try{const d=await get('/api/token?mint='+encodeURIComponent(document.getElementById('mint').value.trim()));
+ out.innerHTML=`<div class="card"><div class="row"><div class="grade">${d.verdict?d.verdict.grade:'?'}</div><div>
+ <b>${d.market?esc(d.market.name):'Untracked token'}</b><br>${d.market?`$${d.market.priceUsd} · mcap $${Math.round(d.market.marketCap).toLocaleString()} · 24h vol $${Math.round(d.market.volume24h).toLocaleString()} · 24h ${d.market.change24h.toFixed(1)}%`:'No CoinGecko market data'}<br>
+ Mint on Solana: ${d.onChain.exists?'exists':'not found'} · decimals ${d.onChain.decimals} · supply ${d.onChain.supply}</div></div>
+ <p>${esc(d.memo)}</p>${(d.verdict?d.verdict.flags:[]).map(f=>`<div class="flag ${f.level}">${esc(f.text)}</div>`).join('')}
+ <small>${esc(d.attribution)} · ${esc(d.generatedAt)}</small></div>`;}
+ catch(e){out.innerHTML='<div class="card">Error: '+esc(e.message)+'</div>';}}
+</script></body></html>
