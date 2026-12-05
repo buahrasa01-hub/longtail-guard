@@ -32,3 +32,8 @@ Click **Demo wallet** or **Demo: USDC mint**. No API key required (CoinGecko pub
 `lib.mjs` risk engine (pure, unit-tested) · `server.mjs` node:http API (`/api/wallet`, `/api/token`, `/api/health`) with 60s cache + 25s timeouts · `public/index.html` single-file UI, no external assets.
 
 Built during the hackathon window (from 1 Dec 2026). Prototype assisted by Kiro CLI; final build verified end-to-end against live CoinGecko + Solana mainnet.
+
+## Demo
+- Video (69s, English AI narration): `demo.mp4`
+- Screenshots: `screenshots/wallet-result.png` (live wallet guard), `screenshots/token-result.png` (live USDC due diligence), `screenshots/home.png`
+- Judge shortcut: open `/?demo=wallet` or `/?demo=token` to auto-run the live demo.

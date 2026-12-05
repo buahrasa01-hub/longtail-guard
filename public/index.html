@@ -39,4 +39,7 @@ async function runToken(){try{const d=await get('/api/token?mint='+encodeURIComp
  <p>${esc(d.memo)}</p>${(d.verdict?d.verdict.flags:[]).map(f=>`<div class="flag ${f.level}">${esc(f.text)}</div>`).join('')}
  <small>${esc(d.attribution)} · ${esc(d.generatedAt)}</small></div>`;}
  catch(e){out.innerHTML='<div class="card">Error: '+esc(e.message)+'</div>';}}
+const q=new URLSearchParams(location.search);
+if(q.get('demo')==='wallet'){document.getElementById('wallet').value='9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM';runWallet();}
+if(q.get('demo')==='token'){document.getElementById('mint').value='EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';runToken();}
 </script></body></html>
